@@ -8,6 +8,7 @@
     <title>Gestión de Técnicos</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>public/main.css">
     <script src="<?= BASE_URL ?>public/theme.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         .badge-no_se_presento {
             background: #f3e5f5;
@@ -220,6 +221,11 @@
 
         .btn-add-bloqueo:hover {
             background: #245f85;
+        }
+
+        .btn-excel {
+            background: #1e7145;
+            color: #fff;
         }
 
         /* ── Modales ── */
@@ -499,6 +505,7 @@
         <div class="topbar">
             <h1>⚙ Gestión de Técnicos</h1>
             <div class="topbar-right">
+                <button class="btn btn-excel" onclick="exportarExcel()">⬇ Excel</button>
                 <a href="?action=tablero" class="btn-back">← Tablero</a>
             </div>
         </div>
@@ -507,7 +514,7 @@
             + Nuevo Técnico
         </button>
 
-        <table>
+        <table id="tablaTecnicos">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -525,7 +532,7 @@
                     $motivo = $t['status_motivo'] ?? null;
                     $badgeClass = $activo ? 'badge-activo' :
                         ($motivo === 'vacaciones' ? 'badge-vacaciones' :
-                            ($motivo === 'mecanico' ? 'badge-mecanico' : 'badge-apoyo'));
+                            (($motivo === 'mecanico' || $motivo === 'reunion' || $motivo === 'evento') ? 'badge-mecanico' : 'badge-apoyo'));
                     $badgeLabel = $activo ? 'Activo' : ucfirst($motivo ?? 'Inactivo');
                     $bloqueos = $bloqueosMap[(int) $t['TecnicoId']] ?? [];
                     ?>
@@ -625,6 +632,8 @@
                     <option value="apoyo">🔧 No disponible — Apoyo</option>
                     <option value="vacaciones">🏖 No disponible — Vacaciones</option>
                     <option value="mecanico">🔴 No disponible — Mecánico</option>
+                    <option value="reunion">📅 No disponible — Reunion</option>
+                    <option value="evento">📅 No disponible — Evento</option>
                 </select>
                 <p style="font-size:11px;color:#888;margin-top:10px;">
                     Al seleccionar un estado, se abrirá el formulario de bloqueo correspondiente.
@@ -657,6 +666,8 @@
                     <option value="apoyo">🔧 Apoyo</option>
                     <option value="vacaciones">🏖 Vacaciones</option>
                     <option value="mecanico">🔴 Mecánico</option>
+                    <option value="reunion">📅 No disponible — Reunion</option>
+                    <option value="evento">📅 No disponible — Evento</option>
                 </select>
 
                 <!-- Fechas — todos los motivos -->
@@ -771,7 +782,68 @@
             else alert(json.message || 'Error al eliminar.');
         }
 
+        function exportarExcel() {
+            const filas = document.querySelectorAll('#tablaTecnicos tbody tr');
+            const datos = [];
+            let maxBloqueos = 0;
 
+            filas.forEach(tr => {
+                const celdas = tr.querySelectorAll('td');
+                const bloqueos = Array.from(tr.querySelectorAll('.bloqueo-card')).map(card => {
+                    const motivo = card.querySelector('.bc-motivo')?.textContent.trim() ?? '';
+                    const fechas = (card.querySelector('.bc-fechas')?.textContent ?? '')
+                        .replace(/\s+/g, ' ').trim();
+                    const horas = (card.querySelector('.bc-horas')?.textContent ?? '')
+                        .replace('🕐', '').replace(/\s+/g, ' ').trim();
+                    const desc = card.querySelector('.bc-desc')?.textContent.trim() ?? '';
+                    // Separador "|" entre los campos de un mismo bloqueo
+                    return [motivo, fechas, horas, desc].join(' | ');
+                });
+
+                maxBloqueos = Math.max(maxBloqueos, bloqueos.length);
+                datos.push({
+                    base: [
+                        celdas[0]?.textContent.trim() ?? '',
+                        celdas[1]?.textContent.trim() ?? '',
+                        // Teléfono como texto para que Excel no lo pase a notación científica
+                        String(celdas[2]?.textContent.trim() ?? ''),
+                        celdas[3]?.textContent.trim() ?? '',
+                        celdas[4]?.textContent.trim() ?? '',
+                    ],
+                    bloqueos,
+                });
+            });
+
+            // Encabezados: Bloqueo 1, Bloqueo 2, ...
+            const encabezado = ['ID', 'Nombre', 'Teléfono', 'Zona', 'Status'];
+            for (let i = 1; i <= maxBloqueos; i++) encabezado.push(`Bloqueo ${i}`);
+
+            const rows = [encabezado];
+            datos.forEach(d => {
+                const fila = [...d.base, ...d.bloqueos];
+                while (fila.length < encabezado.length) fila.push('');
+                rows.push(fila);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+
+            // Forzar la columna Teléfono (C) a tipo texto
+            for (let r = 1; r < rows.length; r++) {
+                const ref = XLSX.utils.encode_cell({ r, c: 2 });
+                if (ws[ref]) ws[ref].t = 's';
+            }
+
+            ws['!cols'] = [
+                { wch: 5 }, { wch: 28 }, { wch: 14 }, { wch: 12 }, { wch: 10 },
+                ...Array(maxBloqueos).fill({ wch: 45 }),
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Reporte de tecnicos');
+            const d = new Date();
+            const fechaStr = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+            XLSX.writeFile(wb, `reporte_tecnicos_${fechaStr}.xlsx`);
+        }
         /* ── Helpers ── */
         function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
         function limpiar(fbId) {

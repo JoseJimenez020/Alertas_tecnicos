@@ -134,8 +134,6 @@
     </style>
 </head>
 <body>
-    <button class="theme-toggle" data-theme-toggle onclick="toggleTheme()"
-        style="position:fixed; top:14px; right:14px; z-index:10;">🌙 Modo oscuro</button>
 <?php
 // Mensajes de estado por parámetro GET
 $msgParam = $_GET['msg'] ?? '';

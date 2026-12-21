@@ -6,7 +6,7 @@ class TicketController
     {
         $this->requireJson();
         $usuario = $_SESSION['usuario'];
-        if (!in_array($usuario['rol_id'], [1, 2, 3, 6, 7, 8, 9]))
+        if (!in_array($usuario['rol_id'], [1, 2, 3, 6, 7, 8, 9, 12]))
             $this->jsonError('Sin permisos.', 403);
 
         $body = $this->jsonBody();
@@ -33,7 +33,7 @@ class TicketController
             $tipo_ticket = 1;
         }
         // Gestor (rol 8) puede crear tickets tipo "Instalación" (cuadrado)
-        $puedeCrearTipo3 = ((int) $usuario['rol_id'] === 8);
+        $puedeCrearTipo3 = in_array((int) $usuario['rol_id'], [6, 8], true);
         if ($tipo_ticket === 3 && !$puedeCrearTipo3) {
             $tipo_ticket = 1;
         }
@@ -79,6 +79,25 @@ class TicketController
             $this->jsonError('Ticket no encontrado.', 404);
 
         $usuario = $_SESSION['usuario'];
+
+        if ((int) $usuario['rol_id'] === 11) {
+            $permitidos = [
+                'ticket_id',
+                'agente_nombre',
+                'fecha',
+                'horario_id',
+                'tecnico_id',
+                'Cliente',
+                'colonia',
+                'Ticket',
+                'Descripcion',
+                'Telefono'
+            ];
+            $ticket = array_intersect_key($ticket, array_flip($permitidos));
+            $ticket['can_edit'] = false;
+            $this->jsonSuccess($ticket);
+        }
+
         $ticket['can_edit'] = in_array($usuario['rol_id'], [3, 4]);
 
         $llamadaModel = new LlamadaModel();
@@ -151,7 +170,7 @@ class TicketController
     {
         $this->requireJson();
         $usuario = $_SESSION['usuario'];
-        if ($usuario['rol_id'] == 5)
+        if (in_array((int) $usuario['rol_id'], [5, 11], true))
             $this->jsonError('Sin permisos.', 403);
 
         $body = $this->jsonBody();
@@ -181,6 +200,10 @@ class TicketController
         if (!$id)
             $this->jsonError('ID de ticket inválido.', 422);
 
+        $usuario = $_SESSION['usuario'];
+        if (!in_array((int) $usuario['rol_id'], [1, 2, 3, 4, 6, 7, 8, 9, 12], true))
+            $this->jsonError('Sin permisos.', 403);
+
         $model = new TicketModel();
         $ticket = $model->findById($id);
         if (!$ticket)
@@ -199,6 +222,10 @@ class TicketController
         $ticketId = (int) ($body['ticket_id'] ?? 0);
         if (!$ticketId)
             $this->jsonError('ID de ticket inválido.', 422);
+
+        $usuario = $_SESSION['usuario'];
+        if (!in_array((int) $usuario['rol_id'], [1, 2, 3, 4, 6, 7, 8, 9, 12], true))
+            $this->jsonError('Sin permisos.', 403);
 
         $model = new TicketModel();
         $ticket = $model->findById($ticketId);
@@ -348,9 +375,6 @@ class TicketController
     public function search(): void
     {
         header('Content-Type: application/json; charset=utf-8');
-        $usuario = $_SESSION['usuario'];
-        if (!in_array($usuario['rol_id'], [1, 2, 3, 4, 5, 6, 7, 8, 9]))
-            $this->jsonError('Sin permisos.', 403);
 
         $q = trim($_GET['q'] ?? '');
         if ($q === '')

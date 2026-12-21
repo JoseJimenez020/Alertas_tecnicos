@@ -638,6 +638,11 @@
             color: #e67e00;
         }
 
+        .btn-tecnico-status:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
         /* ── Modal de reagendado ─────────────────────────────────── */
         #modalReagendar .modal-box {
             width: 460px;
@@ -1092,7 +1097,7 @@
         </svg>';
         }
 
-        $shape = ($tipo_ticket === 3 || $rolId === 2 || $rolId === 6 || $rolId === 7) ? 'square' : 'circle';
+        $shape = ($tipo_ticket === 3 || $rolId === 2 || $rolId === 7) ? 'square' : 'circle';
         return '<span class="' . $shape . ' ' . $colorClass . '"></span>';
     }
 
@@ -1153,8 +1158,8 @@
     }
 
     $rolId = (int) $usuario['rol_id'];
-    $canCreate = in_array($rolId, [1, 2, 3, 4, 6, 7, 8, 9]);
-    $rolesNombres = ['', 'Call Center', 'Mesa de Control', 'Supervisor CC', 'Administrador', 'Encargado de Zona', 'Cajera', 'Cobranza', 'Gestor', 'Recuperación de clientes'];
+    $canCreate = in_array($rolId, [1, 2, 3, 4, 6, 7, 8, 9, 12]);
+    $rolesNombres = ['', 'Call Center', 'Mesa de Control', 'Supervisor CC', 'Administrador', 'Encargado de Zona', 'Cajera', 'Cobranza', 'Gestor', 'Recuperación de clientes', 'Almacén', 'Técnico', 'Encargado vehicular'];
     $fechaHoy = date('Y-m-d');
     ?>
     <div class="container">
@@ -1190,22 +1195,28 @@
                     <div class="dropdown-menu" id="dropdownMenu">
                         <div class="menu-section">Tablero</div>
                         <a href="?action=tablero">📋 Tablero de hoy</a>
+
                         <?php if (in_array($rolId, [2, 4, 8])): ?>
                             <div class="menu-section">Gestión</div>
                         <?php endif; ?>
                         <?php if (in_array($rolId, [2, 4])): ?>
                             <a href="?action=horarios.panel">🕐 Gestión de Horarios</a>
                         <?php endif; ?>
-                        <?php if (in_array($rolId, [2, 4, 8])): ?>
+                        <?php if (in_array($rolId, [2, 4, 8, 12])): ?>
                             <a href="?action=tecnicos.panel">⚙ Gestión de Técnicos</a>
                         <?php endif; ?>
-                        <?php if ($rolId === 4): ?>
+                        <?php if (in_array($rolId, [2, 4, 5, 10, 11])): ?>
+                            <a href="?action=mantenimiento">🛠️ Mantenimiento</a>
+                        <?php endif; ?>
+                        <?php if ($rolId === 4 || Roles::esSuper()): ?>
                             <a href="?action=admin.usuarios">👥 Gestión de Usuarios</a>
                             <a href="?action=admin.reporte">📊 Reporte de Tickets</a>
                         <?php endif; ?>
-                        <?php if (in_array($rolId, [4, 5, 6])): ?>
-                            <a href="?action=almacen">📦 Almacén</a>
+                        <?php if (in_array($rolId, [2, 4, 5, 6, 8, 10])): ?>
+                            <a href="?action=cambios">📦 Almacén</a>
                         <?php endif; ?>
+                        <?php $modo = 'menu';
+                        require BASE_PATH . '/views/partials/cambiar_rol.php'; ?>
                         <div class="menu-section">Sesión</div>
                         <button class="menu-btn" onclick="document.getElementById('frmLogout').submit()">
                             🚪 Cerrar sesión
@@ -1231,7 +1242,34 @@
         <div style="text-align:left;margin-bottom:5px;font-weight:bold;">
             <?= date('d/m/Y', strtotime($fecha)) ?>
         </div>
+        <?php
+        $horaPorId = [];
+        foreach ($horarios as $h) {
+            $horaPorId[(int) $h['horario_id']] = substr($h['hora'], 0, 5);
+        }
 
+        $describirBloqueo = function (array $b) use ($horaPorId): string {
+            $motivos = [
+                'mecanico' => 'Mecánico',
+                'vacaciones' => 'Vacaciones',
+                'apoyo' => 'Apoyo',
+                'reunion' => 'Reunión',
+                'evento' => 'Evento',
+                'no_se_presento' => 'No se presentó',
+                'mtto' => 'Mantenimiento',
+            ];
+            $texto = $motivos[$b['motivo']] ?? ucfirst($b['motivo']);
+
+            $horas = $b['horas_ids'] ?? json_decode($b['horas_json'] ?? '', true);
+            if (is_array($horas)) {
+                $nombres = array_map(fn($id) => $horaPorId[(int) $id] ?? $id, $horas);
+                $texto .= ' (' . implode(', ', $nombres) . ')';
+            }
+
+            $desc = trim($b['descripcion'] ?? '');
+            return $desc !== '' ? "$texto: $desc" : $texto;
+        };
+        ?>
         <!-- ── TABLA ─────────────────────────────────────────────────── -->
         <table>
             <thead>
@@ -1252,7 +1290,7 @@
                     <?php foreach ($tecnicosSorted as $t):
                         $tecId_h = (int) $t['TecnicoId'];
 
-                        // Bloqueado completamente ese día (vacaciones/apoyo/mecánico-todas-horas)
+                        // Bloqueado completamente ese día (vacaciones/apoyo/mecánico/reunion/evento-todas-horas)
                         $bloqueadoTotal = !empty($bloqueosCelda[$tecId_h]['_todo']);
 
                         // Tiene AL MENOS algún bloqueo parcial (mecánico con horas específicas)
@@ -1275,7 +1313,13 @@
                             $motivoLabel = $bloquesDia[$tecId_h][0]['motivo'];
                         }
                         ?>
-                        <th class="<?= $thClass ?>" title="<?= htmlspecialchars($t['TecnicoNombre']) ?>">
+                        <?php
+                        $tooltip = [$t['TecnicoNombre']];
+                        foreach ($bloquesDia[$tecId_h] ?? [] as $b) {
+                            $tooltip[] = $describirBloqueo($b);
+                        }
+                        ?>
+                        <th class="<?= $thClass ?>" title="<?= htmlspecialchars(implode("\n", $tooltip)) ?>">
                             <?= $t['TecnicoId'] ?>
                             <?php if ($bloqueadoTotal): ?>
                                 <span class="badge-nodisponible">
@@ -1306,10 +1350,19 @@
                             $ticket = $tickets[$tecId][$hId] ?? null;
                             $hasTicket = $ticket !== null;
 
-                           $divClassCelda = isset($zonaStartTecIds[$tecId]) ? ' zona-divider' : '';
+                            $divClassCelda = isset($zonaStartTecIds[$tecId]) ? ' zona-divider' : '';
 
                             if ($celdaBloqueada):
-                                echo '<td class="cell-nodisponible' . $divClassCelda . '"></td>';
+                                $tips = [];
+                                foreach ($bloquesDia[$tecId] ?? [] as $b) {
+                                    $horas = $b['horas_ids'] ?? null;
+                                    $desc = trim($b['descripcion'] ?? '');
+                                    if ($desc !== '' && (!is_array($horas) || in_array($hId, array_map('intval', $horas), true))) {
+                                        $tips[] = $desc;
+                                    }
+                                }
+                                echo '<td class="cell-nodisponible' . $divClassCelda . '" title="'
+                                    . htmlspecialchars(implode("\n", $tips)) . '"></td>';
                                 continue;
                             endif;
 
@@ -1368,6 +1421,7 @@
                             $bActivo = $bloquesDiaHoy[$tecId][0] ?? null;
                             $disp = empty($bloquesDiaHoy[$tecId]);
                             $mot = $bActivo['motivo'] ?? '';
+                            $esMtto = ($mot === 'mtto');
                             $liClass = $disp ? 'list-item' : 'list-item nodisponible';
 
                             $bId = $bActivo['bloqueo_id'] ?? '';
@@ -1381,13 +1435,13 @@
                                 <span class="list-item-nombre"><?= htmlspecialchars(strtoupper($t['TecnicoNombre'])) ?>
                                     <b><?= htmlspecialchars(strtoupper($t['num_telefono'])) ?></b> </span>
                                 <?php if (!$disp && $mot): ?>
-                                    <span class="motivo-tag">(<?= htmlspecialchars($mot) ?>)</span>
+                                    <span class="motivo-tag">(<?= htmlspecialchars($esMtto ? 'Mtto' : $mot) ?>)</span>
                                 <?php endif; ?>
                                 <button class="btn-tecnico-status" data-tecnico-id="<?= $t['TecnicoId'] ?>"
                                     data-tecnico-nombre="<?= htmlspecialchars($t['TecnicoNombre']) ?>" data-bloqueo-id="<?= $bId ?>"
                                     data-motivo="<?= htmlspecialchars($mot) ?>" data-inicio="<?= $bInicio ?>"
-                                    data-fin="<?= $bFin ?>" data-desc="<?= $bDesc ?>" data-horas="<?= $bHoras ?>"
-                                    onclick="openEditTecnicoModal(this)" title="Cambiar disponibilidad">✏️</button>
+                                    data-fin="<?= $bFin ?>" data-desc="<?= htmlspecialchars($bDesc) ?>" data-horas="<?= $bHoras ?>"
+                                    onclick="openEditTecnicoModal(this)" <?= $esMtto ? 'disabled title="Bloqueo automático por Mantenimiento: se edita desde ese módulo"' : 'title="Cambiar disponibilidad"' ?>>✏️</button>
                             </div>
                         <?php endforeach; ?>
                     <?php endforeach; ?>
@@ -1465,7 +1519,7 @@
                 <?php if ($rolId === 9): ?>
                     <!-- Rol 9: único que crea tipo 2 (Retiro de equipo). Sin selector, valor forzado. -->
                     <input type="hidden" id="fTipoTicket" value="2">
-                <?php elseif ($rolId === 8): ?>
+                <?php elseif (in_array($rolId, [6, 8], true)): ?>
                     <label>Tipo de Ticket</label>
                     <select id="fTipoTicket" onchange="toggleCamposEspeciales()">
                         <option value="1">Ticket</option>
@@ -1596,6 +1650,8 @@
                     <option value="vacaciones">🏖 No disponible — Vacaciones</option>
                     <option value="mecanico">🔴 No disponible — Mecánico</option>
                     <option value="no_se_presento">⚫ No se presentó</option>
+                    <option value="reunion">📅 No disponible — Reunion</option>
+                    <option value="evento">📅 No disponible — Evento</option>
                 </select>
 
                 <div id="tCamposFechas" class="campos-motivo-t" style="margin-top:10px;">
@@ -1676,6 +1732,7 @@
 
     <script>
         const ROL_ID = <?= (int) $rolId ?>;
+        const ES_TECNICO = ROL_ID === 11;
         const USUARIO_ID = <?= (int) $usuario['id'] ?>;
         const BASE_URL = '<?= BASE_URL ?>';
         const FECHA_HOY_SERVIDOR = '<?= $fechaHoy ?>';
@@ -1690,7 +1747,7 @@
         document.addEventListener('click', () => document.getElementById('dropdownMenu').classList.remove('open'));
 
         /* ── Lápiz técnico (rol 2 y 6) ──────────────────────────────── */
-        if (ROL_ID === 2 || ROL_ID === 6 || ROL_ID === 8) {
+        if (ROL_ID === 2 || ROL_ID === 6 || ROL_ID === 8 || ROL_ID === 12) {
             document.querySelectorAll('.btn-tecnico-status').forEach(b => b.style.display = 'inline-block');
         }
 
@@ -1800,6 +1857,15 @@
             document.getElementById('fTelefono').value = t.Telefono;
             document.getElementById('rescheduleResult').style.display = 'none';
 
+            if (ES_TECNICO) {
+                document.getElementById('llamadasSection').style.display = 'none';
+                document.getElementById('btnGuardarCajaPuerto').style.display = 'none';
+                document.getElementById('modalFooter').innerHTML =
+                    `<button class="btn btn-secondary" onclick="closeModal('modalOverlay')">Cerrar</button>`;
+                openModal('modalOverlay');
+                return;
+            }
+
             const soloLectura = (ROL_ID === 5);
 
             if (soloLectura) {
@@ -1831,7 +1897,8 @@
             let footer = `<button class="btn btn-secondary" onclick="closeModal('modalOverlay')">Cerrar</button>`;
             // Botón Materiales: sólo rol 6, sólo en tickets tipo cuadrado (rol agente != 2, tipo_ticket == 1)
             // Determinar si el ticket es visualmente un cuadrado
-            const esCuadrado = parseInt(t.tipo_ticket || 1) !== 2 && (t.agente_rol === 2 || t.agente_rol === 6 || t.agente_rol === 7);
+            const esCuadrado = parseInt(t.tipo_ticket || 1) === 3
+                || (parseInt(t.tipo_ticket || 1) !== 2 && (t.agente_rol === 2 || t.agente_rol === 7));
 
             // Botón Materiales: sólo rol 6 y estrictamente en tickets cuadrados
             if (ROL_ID === 6 && esCuadrado) {
@@ -2203,9 +2270,9 @@
         function onTablMotivoChange() {
             const motivo = document.getElementById('tMotivo').value;
             document.getElementById('tCamposFechas').classList.toggle('visible', motivo !== '');
-            document.getElementById('tCamposHoras').classList.toggle('visible', motivo === 'mecanico' || motivo === 'apoyo');
+            document.getElementById('tCamposHoras').classList.toggle('visible', motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'reunion' || motivo === 'evento');
             document.getElementById('tCamposDesc').style.display =
-                (motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'no_se_presento') ? 'block' : 'none';
+                (motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'reunion' || motivo === 'no_se_presento' || motivo === 'evento') ? 'block' : 'none';
         }
 
         function poblarHorasGrid() {
@@ -2234,7 +2301,7 @@
             poblarHorasGrid();
 
             const horasVal = btn.dataset.horas;
-            if ((btn.dataset.motivo === 'mecanico' || btn.dataset.motivo === 'apoyo') && horasVal) {
+            if ((btn.dataset.motivo === 'mecanico' || btn.dataset.motivo === 'apoyo' || btn.dataset.motivo === 'reunion') && horasVal) {
                 try {
                     const horasIds = JSON.parse(horasVal);
                     if (Array.isArray(horasIds)) {
@@ -2293,12 +2360,12 @@
             if (payload.fecha_inicio > payload.fecha_fin) {
                 fb.textContent = 'La fecha de inicio no puede ser posterior a la fecha final.'; fb.className = 'feedback error'; return;
             }
-            if ((motivo === 'mecanico' || motivo === 'apoyo') && !payload.descripcion) {
+            if ((motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'evento') && !payload.descripcion) {
                 fb.textContent = 'El motivo/descripción es obligatorio.';
                 fb.className = 'feedback error'; return;
             }
 
-            if (motivo === 'mecanico' || motivo === 'apoyo') {
+            if (motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'reunion' || motivo === 'evento') {
                 const selectedLabels = document.querySelectorAll('#tHorasGrid .hora-check-sm.selected');
                 if (selectedLabels.length === 0) {
                     fb.textContent = 'Selecciona al menos una hora para bloquear.';
@@ -2380,6 +2447,7 @@
             });
         }
         function inicializarNotificaciones() {
+            if (ES_TECNICO) return;
             if (!('Notification' in window)) return;
             if (Notification.permission === 'granted') {
                 verificarAlertas(); setInterval(verificarAlertas, 30000);
@@ -2513,7 +2581,7 @@
                 <path d="M12 2L2 22h20L12 2z" fill="${fill}" stroke="white" stroke-width="1"/>
             </svg>`;
                 } else {
-                    const shape = (t.tipo_ticket === 3 || t.agente_rol === 2 || t.agente_rol === 6 || t.agente_rol === 7) ? 'square' : 'circle';
+                    const shape = (t.tipo_ticket === 3 || t.agente_rol === 2 || t.agente_rol === 7) ? 'square' : 'circle';
                     iconHtml = `<span class="${shape} ${colorClass}"></span>`;
                 }
 
