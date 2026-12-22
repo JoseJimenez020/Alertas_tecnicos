@@ -6,9 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../../assets/favicon.ico">
     <title>Tablero de Incidentes</title>
+    <script src="<?= BASE_URL ?>public/theme.js"></script>
     <link rel="stylesheet" href="<?= BASE_URL ?>public/main.css">
     <style>
         /* ── Barra superior ─────────────────────────────────────── */
+        .zona-divider {
+            border-left: 3px solid #333 !important;
+        }
+
         .topbar {
             display: flex;
             justify-content: space-between;
@@ -633,6 +638,11 @@
             color: #e67e00;
         }
 
+        .btn-tecnico-status:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
         /* ── Modal de reagendado ─────────────────────────────────── */
         #modalReagendar .modal-box {
             width: 460px;
@@ -866,11 +876,192 @@
             line-height: 1;
             z-index: 2;
         }
+
+        /* ══════════════ MODO OSCURO — overrides específicos del tablero ══════════════ */
+        [data-theme="dark"] .modal-box {
+            background: var(--bg-container);
+            color: var(--text-primary);
+        }
+
+        [data-theme="dark"] .modal-body input,
+        [data-theme="dark"] .modal-body select,
+        [data-theme="dark"] .modal-body textarea {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .modal-body input[readonly],
+        [data-theme="dark"] .modal-body textarea[readonly],
+        [data-theme="dark"] .modal-body select[disabled] {
+            background: #1a1f24;
+            color: #9aa3ab;
+        }
+
+        [data-theme="dark"] .modal-footer {
+            background: #171c21;
+        }
+
+        [data-theme="dark"] .modal-meta {
+            background: #12303f;
+            color: #bcdcee;
+        }
+
+        [data-theme="dark"] .feedback.success {
+            background: #17331f;
+            color: #9be6ac;
+        }
+
+        [data-theme="dark"] .feedback.error {
+            background: #3a1414;
+            color: #f5a3a3;
+        }
+
+        [data-theme="dark"] #liveIndicator {
+            background: #1e242b;
+            border-color: #3a4149;
+            color: #a9b1b8;
+        }
+
+        [data-theme="dark"] #bannerNotif {
+            background: #3a2f0a;
+            border-color: #7a5c00;
+            color: #f0d98a;
+        }
+
+        [data-theme="dark"] .dropdown-menu {
+            background: var(--bg-container);
+            border-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .dropdown-menu a,
+        [data-theme="dark"] .dropdown-menu button.menu-btn {
+            color: var(--text-primary);
+            border-bottom-color: #2a3138;
+        }
+
+        [data-theme="dark"] .dropdown-menu a:hover,
+        [data-theme="dark"] .dropdown-menu button.menu-btn:hover {
+            background: #262c33;
+        }
+
+        [data-theme="dark"] .dropdown-menu .menu-section {
+            background: #171c21;
+            color: #7a838a;
+            border-bottom-color: #2a3138;
+        }
+
+        [data-theme="dark"] .search-dropdown {
+            background: var(--bg-container);
+            border-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .search-result-item {
+            border-bottom-color: #2a3138;
+        }
+
+        [data-theme="dark"] .search-result-item:hover {
+            background: #262c33;
+        }
+
+        [data-theme="dark"] .llamada-bloque {
+            background: #1a2027;
+            border-color: #33404d;
+        }
+
+        [data-theme="dark"] .llamada-guardada {
+            background: #17331f;
+        }
+
+        [data-theme="dark"] #rescheduleResult {
+            background: #12303f;
+            border-color: #2a5c78;
+        }
+
+        [data-theme="dark"] .reagendar-info {
+            background: #12303f;
+        }
+
+        [data-theme="dark"] .hora-check-sm {
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        [data-theme="dark"] .slot-loading,
+        [data-theme="dark"] .search-no-results {
+            color: #8a939b;
+        }
+
+        [data-theme="dark"] .slot-empty {
+            background: #3a1414;
+            border-color: #6b2323;
+            color: #f5a3a3;
+        }
+
+        [data-theme="dark"] tr.inactivo>td:not(.bloqueos-col) {
+            color: #6b7480;
+        }
+
+        [data-theme="dark"] body {
+            background: var(--bg-page);
+        }
+
+        [data-theme="dark"] .login-card {
+            background: var(--bg-container);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .5);
+        }
+
+        [data-theme="dark"] .login-card-header h2 {
+            color: var(--link-color);
+        }
+
+        [data-theme="dark"] .login-card-header p {
+            color: #8a939b;
+        }
+
+        [data-theme="dark"] .form-group label {
+            color: var(--text-secondary);
+        }
+
+        [data-theme="dark"] .form-group input {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        [data-theme="dark"] .pw-toggle {
+            color: #8a939b;
+        }
+
+        [data-theme="dark"] .login-card-footer {
+            background: #171c21;
+            border-top-color: #2a3138;
+            color: #6b7480;
+        }
+
+        [data-theme="dark"] .alert-error {
+            background: #3a1414;
+            border-color: #c0392b;
+            color: #f5a3a3;
+        }
+
+        [data-theme="dark"] .alert-success {
+            background: #17331f;
+            border-color: #3a9e5f;
+            color: #9be6ac;
+        }
+
+        [data-theme="dark"] .alert-info {
+            background: #12303f;
+            border-color: #2e75b6;
+            color: #bcdcee;
+        }
     </style>
 </head>
 
 <body>
-
+    <button class="theme-toggle" data-theme-toggle onclick="toggleTheme()"
+        style="position:fixed; top:14px; right:14px; z-index:10;">🌙 Modo oscuro</button>
     <?php
     function getIconHtml(array $ticket, array $colorMap): string
     {
@@ -896,6 +1087,7 @@
                 'bg-purple' => '#D86DCD',
                 'bg-cajera' => '#79308C',
                 'bg-cobranza' => '#F4320B',
+                'bg-gestor' => '#73F527'
             ];
             $fill = $colorHex[$colorClass] ?? '#F2CEEF';
 
@@ -905,7 +1097,7 @@
         </svg>';
         }
 
-        $shape = ($rolId === 2 || $rolId === 6 || $rolId === 7) ? 'square' : 'circle';
+        $shape = ($tipo_ticket === 3 || $rolId === 2 || $rolId === 7) ? 'square' : 'circle';
         return '<span class="' . $shape . ' ' . $colorClass . '"></span>';
     }
 
@@ -945,14 +1137,29 @@
         $zonaSpans[$z] = ($zonaSpans[$z] ?? 0) + 1;
     }
 
+    // ── Marcar el primer técnico de cada zona (para el divisor visual) ──
+    $zonaStartTecIds = [];
+    $prevZona = null;
+    $primeraZona = true;
+    foreach ($tecnicosSorted as $t) {
+        $z = $t['zona_nombre'] ?? 'Sin zona';
+        if ($z !== $prevZona) {
+            if (!$primeraZona) {
+                $zonaStartTecIds[(int) $t['TecnicoId']] = true;
+            }
+            $primeraZona = false;
+            $prevZona = $z;
+        }
+    }
+
     $allTecsByZona = [];
     foreach ($allTecs as $t) {
         $allTecsByZona[$t['zona_nombre'] ?? 'Sin zona'][] = $t;
     }
 
     $rolId = (int) $usuario['rol_id'];
-    $canCreate = in_array($rolId, [1, 2, 3, 4, 6, 7]);
-    $rolesNombres = ['', 'Call Center', 'Mesa de Control', 'Supervisor CC', 'Administrador', 'Encargado de Zona', 'Cajera', 'Cobranza'];
+    $canCreate = in_array($rolId, [1, 2, 3, 4, 6, 7, 8, 9, 12]);
+    $rolesNombres = ['', 'Call Center', 'Mesa de Control', 'Supervisor CC', 'Administrador', 'Encargado de Zona', 'Cajera', 'Cobranza', 'Gestor', 'Recuperación de clientes', 'Almacén', 'Técnico', 'Encargado vehicular'];
     $fechaHoy = date('Y-m-d');
     ?>
     <div class="container">
@@ -961,9 +1168,9 @@
         <div class="topbar">
             <h1>Incidentes de Clientes Residenciales</h1>
             <div class="topbar-right">
-                <!-- <div id="liveIndicator" title="Actualización en vivo de tabla">
-                <div class="live-dot"></div> En vivo
-            </div> -->
+                <!--<div id="liveIndicator" title="Actualización en vivo de tabla">
+                        <div class="live-dot"></div> En vivo
+                    </div> -->
                 <span>👤 <?= htmlspecialchars($usuario['nombre']) ?>
                     (<?= $rolesNombres[$rolId] ?? 'Rol ' . $rolId ?>)
                 </span>
@@ -983,24 +1190,33 @@
                     </div>
                     <div class="search-dropdown" id="searchDropdownMenu"></div>
                 </div>
-
                 <div class="dropdown" id="menuDropdown">
                     <button class="dropdown-toggle" onclick="toggleMenu(event)">☰ Menú</button>
                     <div class="dropdown-menu" id="dropdownMenu">
                         <div class="menu-section">Tablero</div>
                         <a href="?action=tablero">📋 Tablero de hoy</a>
-                        <?php if (in_array($rolId, [2, 4])): ?>
+
+                        <?php if (in_array($rolId, [2, 4, 8])): ?>
                             <div class="menu-section">Gestión</div>
+                        <?php endif; ?>
+                        <?php if (in_array($rolId, [2, 4])): ?>
                             <a href="?action=horarios.panel">🕐 Gestión de Horarios</a>
+                        <?php endif; ?>
+                        <?php if (in_array($rolId, [2, 4, 8, 12])): ?>
                             <a href="?action=tecnicos.panel">⚙ Gestión de Técnicos</a>
                         <?php endif; ?>
-                        <?php if ($rolId === 4): ?>
+                        <?php if (in_array($rolId, [2, 4, 5, 10, 11])): ?>
+                            <a href="?action=mantenimiento">🛠️ Mantenimiento</a>
+                        <?php endif; ?>
+                        <?php if ($rolId === 4 || Roles::esSuper()): ?>
                             <a href="?action=admin.usuarios">👥 Gestión de Usuarios</a>
                             <a href="?action=admin.reporte">📊 Reporte de Tickets</a>
                         <?php endif; ?>
-                        <?php if ($rolId === 6): ?>
-                            <a href="?action=admin.usuarios">👥 Materiales</a>
+                        <?php if (in_array($rolId, [2, 4, 5, 6, 8, 10])): ?>
+                            <a href="?action=cambios">📦 Almacén</a>
                         <?php endif; ?>
+                        <?php $modo = 'menu';
+                        require BASE_PATH . '/views/partials/cambiar_rol.php'; ?>
                         <div class="menu-section">Sesión</div>
                         <button class="menu-btn" onclick="document.getElementById('frmLogout').submit()">
                             🚪 Cerrar sesión
@@ -1026,14 +1242,46 @@
         <div style="text-align:left;margin-bottom:5px;font-weight:bold;">
             <?= date('d/m/Y', strtotime($fecha)) ?>
         </div>
+        <?php
+        $horaPorId = [];
+        foreach ($horarios as $h) {
+            $horaPorId[(int) $h['horario_id']] = substr($h['hora'], 0, 5);
+        }
 
+        $describirBloqueo = function (array $b) use ($horaPorId): string {
+            $motivos = [
+                'mecanico' => 'Mecánico',
+                'vacaciones' => 'Vacaciones',
+                'apoyo' => 'Apoyo',
+                'reunion' => 'Reunión',
+                'evento' => 'Evento',
+                'no_se_presento' => 'No se presentó',
+                'mtto' => 'Mantenimiento',
+            ];
+            $texto = $motivos[$b['motivo']] ?? ucfirst($b['motivo']);
+
+            $horas = $b['horas_ids'] ?? json_decode($b['horas_json'] ?? '', true);
+            if (is_array($horas)) {
+                $nombres = array_map(fn($id) => $horaPorId[(int) $id] ?? $id, $horas);
+                $texto .= ' (' . implode(', ', $nombres) . ')';
+            }
+
+            $desc = trim($b['descripcion'] ?? '');
+            return $desc !== '' ? "$texto: $desc" : $texto;
+        };
+        ?>
         <!-- ── TABLA ─────────────────────────────────────────────────── -->
         <table>
             <thead>
                 <tr>
                     <th rowspan="2">Hora</th>
-                    <?php foreach ($zonaSpans as $zonaNombre => $span): ?>
-                        <th colspan="<?= $span ?>" class="h-<?= strtolower(str_replace(' ', '_', $zonaNombre)) ?>">
+                    <?php $iZona = 0;
+                    foreach ($zonaSpans as $zonaNombre => $span):
+                        $iZona++;
+                        $divClassZona = ($iZona > 1) ? ' zona-divider' : '';
+                        ?>
+                        <th colspan="<?= $span ?>"
+                            class="h-<?= strtolower(str_replace(' ', '_', $zonaNombre)) ?><?= $divClassZona ?>">
                             <?= htmlspecialchars($zonaNombre) ?>
                         </th>
                     <?php endforeach; ?>
@@ -1042,7 +1290,7 @@
                     <?php foreach ($tecnicosSorted as $t):
                         $tecId_h = (int) $t['TecnicoId'];
 
-                        // Bloqueado completamente ese día (vacaciones/apoyo/mecánico-todas-horas)
+                        // Bloqueado completamente ese día (vacaciones/apoyo/mecánico/reunion/evento-todas-horas)
                         $bloqueadoTotal = !empty($bloqueosCelda[$tecId_h]['_todo']);
 
                         // Tiene AL MENOS algún bloqueo parcial (mecánico con horas específicas)
@@ -1057,6 +1305,7 @@
                         }
 
                         $thClass = $bloqueadoTotal ? 'col-nodisponible' : '';
+                        $thClass .= isset($zonaStartTecIds[$tecId_h]) ? ' zona-divider' : '';
 
                         // Etiqueta de motivo desde el bloqueo activo en la fecha del tablero
                         $motivoLabel = '';
@@ -1064,7 +1313,13 @@
                             $motivoLabel = $bloquesDia[$tecId_h][0]['motivo'];
                         }
                         ?>
-                        <th class="<?= $thClass ?>" title="<?= htmlspecialchars($t['TecnicoNombre']) ?>">
+                        <?php
+                        $tooltip = [$t['TecnicoNombre']];
+                        foreach ($bloquesDia[$tecId_h] ?? [] as $b) {
+                            $tooltip[] = $describirBloqueo($b);
+                        }
+                        ?>
+                        <th class="<?= $thClass ?>" title="<?= htmlspecialchars(implode("\n", $tooltip)) ?>">
                             <?= $t['TecnicoId'] ?>
                             <?php if ($bloqueadoTotal): ?>
                                 <span class="badge-nodisponible">
@@ -1095,12 +1350,23 @@
                             $ticket = $tickets[$tecId][$hId] ?? null;
                             $hasTicket = $ticket !== null;
 
+                            $divClassCelda = isset($zonaStartTecIds[$tecId]) ? ' zona-divider' : '';
+
                             if ($celdaBloqueada):
-                                echo '<td class="cell-nodisponible"></td>';
+                                $tips = [];
+                                foreach ($bloquesDia[$tecId] ?? [] as $b) {
+                                    $horas = $b['horas_ids'] ?? null;
+                                    $desc = trim($b['descripcion'] ?? '');
+                                    if ($desc !== '' && (!is_array($horas) || in_array($hId, array_map('intval', $horas), true))) {
+                                        $tips[] = $desc;
+                                    }
+                                }
+                                echo '<td class="cell-nodisponible' . $divClassCelda . '" title="'
+                                    . htmlspecialchars(implode("\n", $tips)) . '"></td>';
                                 continue;
                             endif;
 
-                            $cellClass = 'cell-ticket' . ($hasTicket ? ' occupied' : '');
+                            $cellClass = 'cell-ticket' . ($hasTicket ? ' occupied' : '') . $divClassCelda;
                             if ($hasTicket) {
                                 $numLlamadas = (int) ($ticket['total_llamadas'] ?? 0);
                                 if (($ticket['estado'] ?? '') === 'terminado') {
@@ -1155,6 +1421,7 @@
                             $bActivo = $bloquesDiaHoy[$tecId][0] ?? null;
                             $disp = empty($bloquesDiaHoy[$tecId]);
                             $mot = $bActivo['motivo'] ?? '';
+                            $esMtto = ($mot === 'mtto');
                             $liClass = $disp ? 'list-item' : 'list-item nodisponible';
 
                             $bId = $bActivo['bloqueo_id'] ?? '';
@@ -1168,13 +1435,13 @@
                                 <span class="list-item-nombre"><?= htmlspecialchars(strtoupper($t['TecnicoNombre'])) ?>
                                     <b><?= htmlspecialchars(strtoupper($t['num_telefono'])) ?></b> </span>
                                 <?php if (!$disp && $mot): ?>
-                                    <span class="motivo-tag">(<?= htmlspecialchars($mot) ?>)</span>
+                                    <span class="motivo-tag">(<?= htmlspecialchars($esMtto ? 'Mtto' : $mot) ?>)</span>
                                 <?php endif; ?>
                                 <button class="btn-tecnico-status" data-tecnico-id="<?= $t['TecnicoId'] ?>"
                                     data-tecnico-nombre="<?= htmlspecialchars($t['TecnicoNombre']) ?>" data-bloqueo-id="<?= $bId ?>"
                                     data-motivo="<?= htmlspecialchars($mot) ?>" data-inicio="<?= $bInicio ?>"
-                                    data-fin="<?= $bFin ?>" data-desc="<?= $bDesc ?>" data-horas="<?= $bHoras ?>"
-                                    onclick="openEditTecnicoModal(this)" title="Cambiar disponibilidad">✏️</button>
+                                    data-fin="<?= $bFin ?>" data-desc="<?= htmlspecialchars($bDesc) ?>" data-horas="<?= $bHoras ?>"
+                                    onclick="openEditTecnicoModal(this)" <?= $esMtto ? 'disabled title="Bloqueo automático por Mantenimiento: se edita desde ese módulo"' : 'title="Cambiar disponibilidad"' ?>>✏️</button>
                             </div>
                         <?php endforeach; ?>
                     <?php endforeach; ?>
@@ -1210,6 +1477,17 @@
                         </span>
                     </div>
                 <?php endforeach; ?>
+
+                <h3 style="margin-top:15px;">Gestor</h3>
+                <?php
+                $mesa2Users = array_filter($todosUs, fn($u) => $u['rol_id'] == 8);
+                foreach ($mesa2Users as $u): ?>
+                    <div class="list-item <?= htmlspecialchars($u['color']) ?>">
+                        <span class="list-item-nombre" style="color: white;">
+                            <?= htmlspecialchars(strtoupper($u['nombre'])) ?>
+                        </span>
+                    </div>
+                <?php endforeach; ?>
             </div>
 
         </div>
@@ -1238,11 +1516,14 @@
                 <label>Descripción del Incidente</label>
                 <textarea id="fDescripcion" maxlength="255" placeholder="Describe el incidente..."></textarea>
 
-                <?php if ((int) $usuario['id'] === 2): ?>
+                <?php if ($rolId === 9): ?>
+                    <!-- Rol 9: único que crea tipo 2 (Retiro de equipo). Sin selector, valor forzado. -->
+                    <input type="hidden" id="fTipoTicket" value="2">
+                <?php elseif (in_array($rolId, [6, 8], true)): ?>
                     <label>Tipo de Ticket</label>
                     <select id="fTipoTicket" onchange="toggleCamposEspeciales()">
                         <option value="1">Ticket</option>
-                        <option value="2">Retiro de equipo</option>
+                        <option value="3">Instalación</option>
                     </select>
                 <?php else: ?>
                     <!-- Oculto para todos los demás usuarios para que envíen el valor por defecto -->
@@ -1369,6 +1650,8 @@
                     <option value="vacaciones">🏖 No disponible — Vacaciones</option>
                     <option value="mecanico">🔴 No disponible — Mecánico</option>
                     <option value="no_se_presento">⚫ No se presentó</option>
+                    <option value="reunion">📅 No disponible — Reunion</option>
+                    <option value="evento">📅 No disponible — Evento</option>
                 </select>
 
                 <div id="tCamposFechas" class="campos-motivo-t" style="margin-top:10px;">
@@ -1405,29 +1688,51 @@
 
     <!-- ══════════════ MODAL MATERIALES (rol 6) ══════════════ -->
     <div class="modal-overlay" id="modalMateriales">
-        <div class="modal-box" style="width:460px;">
+        <div class="modal-box" style="width:500px;">
             <div class="modal-header">
-                <h3>Registro de Materiales</h3>
+                <h3>📦 Registro de Materiales</h3>
                 <button class="modal-close" onclick="closeModal('modalMateriales')">×</button>
             </div>
             <div class="modal-body">
                 <div class="feedback" id="materialesFeedback"></div>
                 <input type="hidden" id="mTicketId">
 
-                <!-- Los campos se agregarán aquí cuando se definan -->
-                <p style="font-size:12px;color:#888;text-align:center;padding:20px 0;">
-                    Hola
-                </p>
+                <div id="materialesLoading" style="text-align:center;padding:20px;color:#888;font-size:12px;">
+                    Cargando materiales...
+                </div>
+
+                <div id="materialesContenido" style="display:none;">
+                    <p style="font-size:11px;color:#555;margin:0 0 12px;">
+                        Escribe la cantidad utilizada de cada material (ej: <em>2 pzas</em>, <em>3 mt</em>, <em>500
+                            g</em>).
+                        Deja vacío si no se utilizó.
+                    </p>
+                    <table style="width:100%;border-collapse:collapse;" id="materialesTabla">
+                        <thead>
+                            <tr>
+                                <th style="background:#1a4d6d;color:#fff;padding:6px 9px;
+                                       text-align:left;font-size:11px;">Material</th>
+                                <th style="background:#1a4d6d;color:#fff;padding:6px 9px;
+                                       text-align:left;font-size:11px;width:160px;">Cantidad utilizada</th>
+                            </tr>
+                        </thead>
+                        <tbody id="materialesTbody"></tbody>
+                    </table>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeModal('modalMateriales')">Cancelar</button>
-                <button class="btn btn-primary" onclick="guardarMateriales()">Guardar</button>
+                <button class="btn btn-primary" id="btnGuardarMateriales" onclick="guardarMateriales()"
+                    style="display:none;">
+                    Guardar
+                </button>
             </div>
         </div>
     </div>
 
     <script>
         const ROL_ID = <?= (int) $rolId ?>;
+        const ES_TECNICO = ROL_ID === 11;
         const USUARIO_ID = <?= (int) $usuario['id'] ?>;
         const BASE_URL = '<?= BASE_URL ?>';
         const FECHA_HOY_SERVIDOR = '<?= $fechaHoy ?>';
@@ -1442,7 +1747,7 @@
         document.addEventListener('click', () => document.getElementById('dropdownMenu').classList.remove('open'));
 
         /* ── Lápiz técnico (rol 2 y 6) ──────────────────────────────── */
-        if (ROL_ID === 2 || ROL_ID === 6) {
+        if (ROL_ID === 2 || ROL_ID === 6 || ROL_ID === 8 || ROL_ID === 12) {
             document.querySelectorAll('.btn-tecnico-status').forEach(b => b.style.display = 'inline-block');
         }
 
@@ -1454,6 +1759,43 @@
             const canCreate = cell.dataset.canCreate === '1';
             if (hasTicket) openViewMode(parseInt(cell.dataset.ticketId));
             else if (canCreate) openCreateMode(cell);
+        }
+
+        function actualizarEstadoLlamada(n, tecnicoVal, clienteVal, yaGuardada) {
+            const inputTecnico = document.getElementById(`lTecnico${n}`);
+            const inputCliente = document.getElementById(`lCliente${n}`);
+            const bloque = document.getElementById(`llamadaBloque${n}`);
+            const status = document.getElementById(`lStatus${n}`);
+            const btnSave = bloque.querySelector('.btn-save-llamada');
+
+            // Si no existe el campo técnico (llamada de Calidad), se considera "completo" en ese campo
+            const tecnicoListo = inputTecnico ? (tecnicoVal || '').trim() !== '' : true;
+            const clienteListo = (clienteVal || '').trim() !== '';
+
+            if (inputTecnico) {
+                if (tecnicoListo) inputTecnico.setAttribute('readonly', true);
+                else inputTecnico.removeAttribute('readonly');
+            }
+            if (clienteListo) inputCliente.setAttribute('readonly', true);
+            else inputCliente.removeAttribute('readonly');
+
+            const completo = tecnicoListo && clienteListo;
+
+            if (completo) {
+                bloque.classList.add('llamada-guardada');
+                status.textContent = '✓ Guardada';
+                status.style.color = '#155724';
+                if (btnSave) btnSave.style.display = 'none';
+            } else if (yaGuardada) {
+                bloque.classList.remove('llamada-guardada');
+                status.textContent = inputTecnico ? 'En espera de respuesta del cliente.' : '';
+                status.style.color = '#856404';
+                if (btnSave) btnSave.style.display = 'inline-block';
+            } else {
+                bloque.classList.remove('llamada-guardada');
+                status.textContent = '';
+                if (btnSave) btnSave.style.display = 'inline-block';
+            }
         }
 
         function openCreateMode(cell) {
@@ -1474,7 +1816,7 @@
             openModal('modalOverlay');
 
             if (document.getElementById('fTipoTicket')) {
-                document.getElementById('fTipoTicket').value = '1';
+                document.getElementById('fTipoTicket').value = (ROL_ID === 9) ? '2' : '1';
             }
             document.getElementById('fCajaPuerto').value = '';
             toggleCamposEspeciales();
@@ -1500,7 +1842,7 @@
             document.getElementById('fCajaPuerto').value = t.caja_puerto || '';
             toggleCamposEspeciales();
             const btnCaja = document.getElementById('btnGuardarCajaPuerto');
-            btnCaja.style.display = (USUARIO_ID === 2 && parseInt(t.tipo_ticket) === 2) ? 'block' : 'none';
+            btnCaja.style.display = (ROL_ID === 9 && parseInt(t.tipo_ticket) === 2) ? 'block' : 'none';
             document.getElementById('modalMeta').textContent =
                 `Ticket #${t.ticket_id} | Registrado por: ${t.agente_nombre}`;
 
@@ -1515,6 +1857,15 @@
             document.getElementById('fTelefono').value = t.Telefono;
             document.getElementById('rescheduleResult').style.display = 'none';
 
+            if (ES_TECNICO) {
+                document.getElementById('llamadasSection').style.display = 'none';
+                document.getElementById('btnGuardarCajaPuerto').style.display = 'none';
+                document.getElementById('modalFooter').innerHTML =
+                    `<button class="btn btn-secondary" onclick="closeModal('modalOverlay')">Cerrar</button>`;
+                openModal('modalOverlay');
+                return;
+            }
+
             const soloLectura = (ROL_ID === 5);
 
             if (soloLectura) {
@@ -1523,26 +1874,11 @@
                     const ll = (t.llamadas && t.llamadas[n]) || {};
                     const inputTecnico = document.getElementById(`lTecnico${n}`);
                     const inputCliente = document.getElementById(`lCliente${n}`);
-                    const bloque = document.getElementById(`llamadaBloque${n}`);
-                    const status = document.getElementById(`lStatus${n}`);
-                    const btnSave = bloque.querySelector('.btn-save-llamada');
 
                     if (inputTecnico) inputTecnico.value = ll.respuesta_tecnico || '';
                     inputCliente.value = ll.respuesta_cliente || '';
 
-                    if (ll.llamada_id) {
-                        bloque.classList.add('llamada-guardada');
-                        status.textContent = '✓ Guardada'; status.style.color = '#155724';
-                        if (inputTecnico) { inputTecnico.setAttribute('readonly', true); }
-                        inputCliente.setAttribute('readonly', true);
-                        if (btnSave) btnSave.style.display = 'none';
-                    } else {
-                        bloque.classList.remove('llamada-guardada');
-                        status.textContent = '';
-                        if (inputTecnico) { inputTecnico.removeAttribute('readonly'); }
-                        inputCliente.removeAttribute('readonly');
-                        if (btnSave) btnSave.style.display = 'inline-block';
-                    }
+                    actualizarEstadoLlamada(n, ll.respuesta_tecnico || '', ll.respuesta_cliente || '', !!ll.llamada_id);
                 }
             } else {
                 document.getElementById('llamadasSection').style.display = 'block';
@@ -1550,33 +1886,19 @@
                     const ll = (t.llamadas && t.llamadas[n]) || {};
                     const inputTecnico = document.getElementById(`lTecnico${n}`);
                     const inputCliente = document.getElementById(`lCliente${n}`);
-                    const bloque = document.getElementById(`llamadaBloque${n}`);
-                    const status = document.getElementById(`lStatus${n}`);
-                    const btnSave = bloque.querySelector('.btn-save-llamada');
 
                     if (inputTecnico) inputTecnico.value = ll.respuesta_tecnico || '';
                     inputCliente.value = ll.respuesta_cliente || '';
 
-                    if (ll.llamada_id) {
-                        bloque.classList.add('llamada-guardada');
-                        status.textContent = '✓ Guardada'; status.style.color = '#155724';
-                        if (inputTecnico) { inputTecnico.setAttribute('readonly', true); }
-                        inputCliente.setAttribute('readonly', true);
-                        if (btnSave) btnSave.style.display = 'none';
-                    } else {
-                        bloque.classList.remove('llamada-guardada');
-                        status.textContent = '';
-                        if (inputTecnico) { inputTecnico.removeAttribute('readonly'); }
-                        inputCliente.removeAttribute('readonly');
-                        if (btnSave) btnSave.style.display = 'inline-block';
-                    }
+                    actualizarEstadoLlamada(n, ll.respuesta_tecnico || '', ll.respuesta_cliente || '', !!ll.llamada_id);
                 }
             }
 
             let footer = `<button class="btn btn-secondary" onclick="closeModal('modalOverlay')">Cerrar</button>`;
             // Botón Materiales: sólo rol 6, sólo en tickets tipo cuadrado (rol agente != 2, tipo_ticket == 1)
             // Determinar si el ticket es visualmente un cuadrado
-            const esCuadrado = parseInt(t.tipo_ticket || 1) !== 2 && (t.agente_rol === 2 || t.agente_rol === 6 || t.agente_rol === 7);
+            const esCuadrado = parseInt(t.tipo_ticket || 1) === 3
+                || (parseInt(t.tipo_ticket || 1) !== 2 && (t.agente_rol === 2 || t.agente_rol === 7));
 
             // Botón Materiales: sólo rol 6 y estrictamente en tickets cuadrados
             if (ROL_ID === 6 && esCuadrado) {
@@ -1830,23 +2152,35 @@
             if (!ticketId) return;
 
             const tecnicoField = document.getElementById(`lTecnico${n}`);
+            const respuestaTecnico = tecnicoField ? tecnicoField.value.trim() : '';
+            const respuestaCliente = document.getElementById(`lCliente${n}`).value.trim();
+
+            if (!respuestaTecnico && !respuestaCliente) {
+                const st = document.getElementById(`lStatus${n}`);
+                st.textContent = 'Escribe una respuesta antes de guardar.';
+                st.style.color = '#c0392b';
+                return;
+            }
+
             const payload = {
                 ticket_id: ticketId,
                 no_llamada: n,
-                respuesta_tecnico: tecnicoField ? tecnicoField.value.trim() : '',
-                respuesta_cliente: document.getElementById(`lCliente${n}`).value.trim(),
+                respuesta_tecnico: respuestaTecnico,
+                respuesta_cliente: respuestaCliente,
                 es_calidad: (n === 4) ? 1 : 0,
             };
             const res = await fetch(`${BASE_URL}?action=llamada.upsert`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
             });
             const json = await res.json();
-            const st = document.getElementById(`lStatus${n}`);
+
             if (json.success) {
-                document.getElementById(`llamadaBloque${n}`).classList.add('llamada-guardada');
-                st.textContent = '✓ Guardada'; st.style.color = '#155724';
-                syncTablero(); // Sincronizamos silenciosamente para reflejar la marca de calidad en la tabla principal
-            } else { st.textContent = '✗ Error'; st.style.color = '#721c24'; }
+                actualizarEstadoLlamada(n, respuestaTecnico, respuestaCliente, true);
+                syncTablero();
+            } else {
+                const st = document.getElementById(`lStatus${n}`);
+                st.textContent = json.message || '✗ Error'; st.style.color = '#721c24';
+            }
         }
 
         function buildPayload() {
@@ -1882,7 +2216,7 @@
                 document.getElementById('fTipoTicket').disabled = ro;
             }
             // El usuario 2 siempre puede editar caja/puerto (se llena después con datos del técnico)
-            document.getElementById('fCajaPuerto').readOnly = (ro && USUARIO_ID !== 2);
+            document.getElementById('fCajaPuerto').readOnly = (ro && ROL_ID !== 9);
         }
 
         function resetModal() {
@@ -1936,9 +2270,9 @@
         function onTablMotivoChange() {
             const motivo = document.getElementById('tMotivo').value;
             document.getElementById('tCamposFechas').classList.toggle('visible', motivo !== '');
-            document.getElementById('tCamposHoras').classList.toggle('visible', motivo === 'mecanico');
+            document.getElementById('tCamposHoras').classList.toggle('visible', motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'reunion' || motivo === 'evento');
             document.getElementById('tCamposDesc').style.display =
-                (motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'no_se_presento') ? 'block' : 'none';
+                (motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'reunion' || motivo === 'no_se_presento' || motivo === 'evento') ? 'block' : 'none';
         }
 
         function poblarHorasGrid() {
@@ -1967,7 +2301,7 @@
             poblarHorasGrid();
 
             const horasVal = btn.dataset.horas;
-            if (btn.dataset.motivo === 'mecanico' && horasVal) {
+            if ((btn.dataset.motivo === 'mecanico' || btn.dataset.motivo === 'apoyo' || btn.dataset.motivo === 'reunion') && horasVal) {
                 try {
                     const horasIds = JSON.parse(horasVal);
                     if (Array.isArray(horasIds)) {
@@ -2026,12 +2360,12 @@
             if (payload.fecha_inicio > payload.fecha_fin) {
                 fb.textContent = 'La fecha de inicio no puede ser posterior a la fecha final.'; fb.className = 'feedback error'; return;
             }
-            if ((motivo === 'mecanico' || motivo === 'apoyo') && !payload.descripcion) {
+            if ((motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'evento') && !payload.descripcion) {
                 fb.textContent = 'El motivo/descripción es obligatorio.';
                 fb.className = 'feedback error'; return;
             }
 
-            if (motivo === 'mecanico') {
+            if (motivo === 'mecanico' || motivo === 'apoyo' || motivo === 'reunion' || motivo === 'evento') {
                 const selectedLabels = document.querySelectorAll('#tHorasGrid .hora-check-sm.selected');
                 if (selectedLabels.length === 0) {
                     fb.textContent = 'Selecciona al menos una hora para bloquear.';
@@ -2113,6 +2447,7 @@
             });
         }
         function inicializarNotificaciones() {
+            if (ES_TECNICO) return;
             if (!('Notification' in window)) return;
             if (Notification.permission === 'granted') {
                 verificarAlertas(); setInterval(verificarAlertas, 30000);
@@ -2246,7 +2581,7 @@
                 <path d="M12 2L2 22h20L12 2z" fill="${fill}" stroke="white" stroke-width="1"/>
             </svg>`;
                 } else {
-                    const shape = (t.agente_rol === 2 || t.agente_rol === 6 || t.agente_rol === 7) ? 'square' : 'circle';
+                    const shape = (t.tipo_ticket === 3 || t.agente_rol === 2 || t.agente_rol === 7) ? 'square' : 'circle';
                     iconHtml = `<span class="${shape} ${colorClass}"></span>`;
                 }
 
@@ -2324,31 +2659,107 @@
         /* ══════════════════════════════════════════════════════════
         MODAL MATERIALES (rol 6)
         ══════════════════════════════════════════════════════════ */
-        function abrirModalMateriales(ticketId) {
+        async function abrirModalMateriales(ticketId) {
             document.getElementById('mTicketId').value = ticketId;
+
+            // Reset visual
             const fb = document.getElementById('materialesFeedback');
             fb.className = 'feedback'; fb.textContent = '';
+
+            document.getElementById('materialesLoading').style.display = 'block';
+            document.getElementById('materialesContenido').style.display = 'none';
+            document.getElementById('btnGuardarMateriales').style.display = 'none';
+
             openModal('modalMateriales');
+
+            try {
+                const res = await fetch(`${BASE_URL}?action=materiales.get&ticket_id=${ticketId}`, { cache: 'no-store' });
+                const json = await res.json();
+
+                if (!json.success) {
+                    document.getElementById('materialesLoading').textContent = '✗ No se pudo cargar el catálogo.';
+                    return;
+                }
+
+                renderMaterialesTabla(json.data.items);
+
+                document.getElementById('materialesLoading').style.display = 'none';
+                document.getElementById('materialesContenido').style.display = 'block';
+                document.getElementById('btnGuardarMateriales').style.display = 'inline-block';
+
+            } catch (e) {
+                document.getElementById('materialesLoading').textContent = 'Error de conexión.';
+            }
+        }
+
+        function renderMaterialesTabla(items) {
+            const tbody = document.getElementById('materialesTbody');
+            tbody.innerHTML = items.map((item, idx) => {
+                const tieneCantidad = item.cantidad !== '';
+                const rowBg = tieneCantidad ? 'background:#f0fdf4;' : '';
+                return `
+        <tr id="mat-row-${idx}" style="${rowBg}">
+            <td style="border:1px solid #ddd;padding:5px 9px;font-size:12px;">
+                ${escHtmlMat(item.material_nombre)}
+            </td>
+            <td style="border:1px solid #ddd;padding:4px 6px;">
+                <input
+                    type="text"
+                    data-material-id="${item.material_id}"
+                    data-row-idx="${idx}"
+                    value="${escHtmlMat(item.cantidad)}"
+                    placeholder="Ej: 2 pzas"
+                    maxlength="200"
+                    style="width:100%;box-sizing:border-box;padding:5px 7px;
+                           border:1px solid #ccc;font-size:12px;font-family:Arial,sans-serif;"
+                    oninput="resaltarFila(${idx}, this.value)">
+            </td>
+        </tr>`;
+            }).join('');
+        }
+
+        function resaltarFila(idx, valor) {
+            const row = document.getElementById(`mat-row-${idx}`);
+            if (row) row.style.background = valor.trim() !== '' ? '#f0fdf4' : '';
         }
 
         async function guardarMateriales() {
             const ticketId = parseInt(document.getElementById('mTicketId').value);
-            // Aquí construirás el payload con los campos que se definan
-            const payload = { ticket_id: ticketId };
+            if (!ticketId) return;
+
+            // Recolectar todos los inputs de la tabla
+            const inputs = document.querySelectorAll('#materialesTbody input[data-material-id]');
+            const materiales = Array.from(inputs).map(inp => ({
+                material_id: parseInt(inp.dataset.materialId),
+                cantidad: inp.value.trim(),
+            }));
+
+            const fb = document.getElementById('materialesFeedback');
+            fb.textContent = ''; fb.className = 'feedback';
 
             const res = await fetch(`${BASE_URL}?action=materiales.store`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
+                body: JSON.stringify({ ticket_id: ticketId, materiales }),
             });
             const json = await res.json();
-            const fb = document.getElementById('materialesFeedback');
+
             if (json.success) {
-                fb.textContent = '✓ Guardado correctamente.'; fb.className = 'feedback success';
+                fb.textContent = '✓ Materiales guardados correctamente.';
+                fb.className = 'feedback success';
                 setTimeout(() => closeModal('modalMateriales'), 1200);
             } else {
-                fb.textContent = json.message || 'Error al guardar.'; fb.className = 'feedback error';
+                fb.textContent = json.message || 'Error al guardar.';
+                fb.className = 'feedback error';
             }
+        }
+
+        function escHtmlMat(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
     </script>
 </body>

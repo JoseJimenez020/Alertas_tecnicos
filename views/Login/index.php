@@ -6,7 +6,8 @@
         <link rel="icon" type="image/png" href="../../assets/favicon.ico">
 
     <title>Acceso — Sistema de Incidentes</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>public/main.css">
+        <link rel="stylesheet" href="<?= BASE_URL ?>public/main.css">
+    <script src="<?= BASE_URL ?>public/theme.js"></script>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
 

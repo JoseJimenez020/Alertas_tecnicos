@@ -2,6 +2,9 @@
 /**
  * BloqueController.php
  * Endpoints JSON para gestionar bloqueos de técnicos.
+ *
+ * Los bloqueos con mantenimiento_id (motivo 'mtto') los genera el módulo
+ * Mantenimiento: aquí son de solo lectura (no se editan ni se borran).
  */
 class BloqueController
 {
@@ -27,6 +30,8 @@ class BloqueController
                     $b['horas_nombres'][] = $horariosMap[$hid] ?? $hid;
                 }
             }
+            // La UI puede usar esta bandera para ocultar Editar/Eliminar
+            $b['solo_lectura'] = !empty($b['mantenimiento_id']);
         }
 
         $this->jsonSuccess(['bloqueos' => $bloqueos]);
@@ -68,8 +73,10 @@ class BloqueController
         $this->validateBody($body);
 
         $model = new BloqueModel();
-        if (!$model->findById($id))
+        $actual = $model->findById($id);
+        if (!$actual)
             $this->jsonError('Bloqueo no encontrado.', 404);
+        $this->rechazarSiEsDeMantenimiento($actual);
 
         $model->update($id, [
             'motivo' => $body['motivo'],
@@ -94,8 +101,10 @@ class BloqueController
             $this->jsonError('ID inválido.', 422);
 
         $model = new BloqueModel();
-        if (!$model->findById($id))
+        $actual = $model->findById($id);
+        if (!$actual)
             $this->jsonError('Bloqueo no encontrado.', 404);
+        $this->rechazarSiEsDeMantenimiento($actual);
         $model->delete($id);
         WsNotifier::send('tecnico.changed', []);
 
@@ -103,6 +112,14 @@ class BloqueController
     }
 
     // ── Helpers ───────────────────────────────────────────────────
+
+    /** Los bloqueos "Mtto" se gestionan solo desde el módulo Mantenimiento. */
+    private function rechazarSiEsDeMantenimiento(array $bloqueo): void
+    {
+        if (!empty($bloqueo['mantenimiento_id'])) {
+            $this->jsonError('Este bloqueo lo genera un mantenimiento; modifícalo desde el módulo Mantenimiento.', 409);
+        }
+    }
 
     private function validateBody(array $body): void
     {
@@ -112,13 +129,13 @@ class BloqueController
         ) {
             $this->jsonError('Faltan campos obligatorios.', 422);
         }
-        if (!in_array($body['motivo'], ['mecanico', 'vacaciones', 'apoyo', 'no_se_presento'])) {
+        if (!in_array($body['motivo'], ['mecanico', 'vacaciones', 'apoyo', 'no_se_presento','reunion', 'evento'])) {
             $this->jsonError('Motivo inválido.', 422);
         }
         if ($body['fecha_inicio'] > $body['fecha_fin']) {
             $this->jsonError('La fecha de inicio no puede ser posterior a la fecha final.', 422);
         }
-        if ($body['motivo'] === 'mecanico' && empty($body['horas_ids'])) {
+        if (in_array($body['motivo'], ['mecanico', 'apoyo', 'reunion','evento'], true) && empty($body['horas_ids'])) {
             $this->jsonError('Debes seleccionar al menos una hora para bloquear.', 422);
         }
     }
@@ -137,7 +154,7 @@ class BloqueController
     private function requireMesa(): void
     {
         $rol = (int) $_SESSION['usuario']['rol_id'];
-        if (!in_array($rol, [2, 4, 6])) {
+        if (!in_array($rol, [2, 4, 6, 8, 12])) {
             http_response_code(403);
             die(json_encode(['success' => false, 'message' => 'Acceso denegado.']));
         }

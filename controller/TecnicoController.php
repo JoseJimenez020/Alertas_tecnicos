@@ -69,7 +69,7 @@ class TecnicoController
      *   { tecnico_id, motivo,                    ← siempre
      *     fecha_inicio, fecha_fin,                ← todos los motivos
      *     horas_ids,                              ← solo 'mecanico'; null = todas las horas
-     *     descripcion                             ← mecanico y apoyo
+     *     descripcion                             ← mecanico, apoyo , evento y reunion
      *   }
      *
      * Si motivo === null|'' → reactivar técnico (no crear bloqueo).
@@ -85,7 +85,7 @@ class TecnicoController
         if (!$id)
             $this->jsonError('ID inválido.', 422);
 
-        $motivosValidos = [null, '', 'apoyo', 'vacaciones', 'mecanico', 'no_se_presento'];
+        $motivosValidos = [null, '', 'apoyo', 'vacaciones', 'mecanico', 'no_se_presento', 'reunion', 'evento'];
         if (!in_array($motivo, $motivosValidos, true))
             $this->jsonError('Motivo inválido.', 422);
 
@@ -112,7 +112,7 @@ class TecnicoController
             $horasIds = null; // null = bloqueo total del día (todas las horas)
             $descripcion = trim($body['descripcion'] ?? '');
 
-            if ($motivoNorm === 'mecanico') {
+            if ($motivoNorm === 'mecanico' || $motivoNorm === 'apoyo' || $motivoNorm === 'reunion' || $motivoNorm === 'evento') {
                 // El frontend envía null cuando seleccionó "Todas las horas",
                 // o un array de IDs cuando seleccionó horas específicas.
                 // array_key_exists distingue entre clave ausente y valor null.
@@ -125,10 +125,7 @@ class TecnicoController
                 }
                 // Si horas_ids es null o la clave no existe → $horasIds queda null (todas)
                 if (empty($descripcion))
-                    $this->jsonError('El motivo es obligatorio para mecánico.', 422);
-            } elseif ($motivoNorm === 'apoyo') {
-                if (empty($descripcion))
-                    $this->jsonError('El motivo es obligatorio para apoyo.', 422);
+                    $this->jsonError('El motivo es obligatorio', 422);
             } elseif ($motivoNorm === 'no_se_presento') {
                 // No requiere descripción obligatoria, pero se permite
             }
@@ -169,7 +166,7 @@ class TecnicoController
     private function requireMesa(): void
     {
         $rol = (int) $_SESSION['usuario']['rol_id'];
-        if (!in_array($rol, [2, 4, 6])) {
+        if (!in_array($rol, [2, 4, 6, 8, 12])) {
             http_response_code(403);
             die('Acceso denegado.');
         }
